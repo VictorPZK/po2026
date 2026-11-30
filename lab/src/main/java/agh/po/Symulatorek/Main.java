@@ -7,5 +7,31 @@ public class Main {
         Sprzeglo sprzeglo = new Sprzeglo("Mercedes-leftside-W",20,1500);
         Pozycja pozycja = new Pozycja();
         Samochod samochod = new Samochod(silnik,skrzynia, sprzeglo,pozycja);
-    }
-}
+
+                System.out.println("\n==> Uruchamianie samochodu...");
+                samochod.wlacz();
+
+
+                System.out.println("\n==> Zmiana biegu na 1...");
+                samochod.zmienBieg(1);
+
+                System.out.println("\n==> Zmiana biegu na 2...");
+                samochod.zmienBieg(2);
+
+                System.out.println("\n==> Zwiększanie obrotów do 2000...");
+                silnik.ustawObroty(2000);
+
+                System.out.println("\n==> Jazda do celu...");
+                samochod.jedzDo(new Pozycja(30, 40));
+
+
+                System.out.println("\n==> Zmiana biegu na 1...");
+                samochod.zmienBieg(1);
+
+
+
+                System.out.println("\n==> Wyłączanie samochodu...");
+                samochod.wylacz();
+
+            }
+        }

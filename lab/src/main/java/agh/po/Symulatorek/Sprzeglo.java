@@ -3,7 +3,7 @@ package agh.po.Symulatorek;
 public class Sprzeglo {
     private boolean stanSprzegla;
     public Sprzeglo(String nazwa, int waga , int cena) {
-        super(nazwa, waga, cena);
+        super();
         this.stanSprzegla = false; // Domyślnie sprzęgło jest zwolnione
     }
     public void wcisnij() {

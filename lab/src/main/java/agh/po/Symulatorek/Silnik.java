@@ -44,6 +44,23 @@ public class Silnik extends Komponent {
         }
     }
 
+    /**
+     * Ustawia obroty na podaną wartość, ograniczoną do zakresu
+     * od biegu jałowego (900) do maxObroty. Działa tylko przy pracującym silniku.
+     */
+    public void ustawObroty(int docelowe) {
+        if (obroty == 0) {
+            System.out.println("Nie można ustawić obrotów - silnik wyłączony.");
+            return;
+        }
+        this.obroty = Math.max(900, Math.min(docelowe, maxObroty));
+        System.out.println("Obroty: " + this.obroty);
+    }
+
+    public int getMaxObroty() {
+        return maxObroty;
+    }
+
     public int getObroty() {
         return obroty;
     }

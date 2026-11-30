@@ -1,6 +1,16 @@
 package agh.po.Symulatorek;
 
 public class Samochod {
+    // Samochód porusza się "skokami" co 100 ms.
+    public static final int KROK_MS = 100;
+    public static final double KROK_S = KROK_MS / 1000.0;
+    // Obwód koła w metrach (koło o średnicy ok. 64 cm).
+    public static final double OBWOD_KOLA_M = 2.0;
+    // Stała A we wzorze V = obroty * przelozenie * A.
+    // obroty [obr/min] * przelozenie [obr. koła / obr. silnika] = obroty koła [obr/min]
+    // * obwód koła [m] * 60 [min/h] / 1000 [m/km]  ->  V w km/h
+    public static final double A = OBWOD_KOLA_M * 60.0 / 1000.0;
+
     private Silnik silnik;
     private SkrzyniaBiegow skrzynia;
     private Sprzeglo sprzeglo;
@@ -38,13 +48,98 @@ public class Samochod {
             return;
         }
 
-        sprzeglo.wcisnij();
-        if (bieg > skrzynia.getAktualnyBieg()) {
-            skrzynia.zwiekszBieg();
-        } else if (bieg < skrzynia.getAktualnyBieg()) {
-            skrzynia.zmniejszBieg();
+        if (bieg < 0 || bieg > skrzynia.getIloscBiegow()) {
+            System.out.println("Nie ma biegu " + bieg + ".");
+            return;
         }
 
+        // Przy jednym wciśnięciu sprzęgła zmienia biegi aż do żądanego.
+        sprzeglo.wcisnij();
+        while (skrzynia.getAktualnyBieg() < bieg) {
+            skrzynia.zwiekszBieg();
+        }
+        while (skrzynia.getAktualnyBieg() > bieg) {
+            skrzynia.zmniejszBieg();
+        }
         sprzeglo.zwolnij();
+    }
+
+    /** Prędkość w km/h: V = obroty * przelozenie * A. */
+    public double getPredkosc() {
+        if (!stanWlaczenia || sprzeglo.isWcisniete()) {
+            return 0;
+        }
+        return silnik.getObroty() * skrzynia.getPrzelozenie() * A;
+    }
+
+    /** Czy przy obecnym stanie (silnik, bieg, sprzęgło) samochód w ogóle się porusza. */
+    public boolean mozeJechac() {
+        return getPredkosc() > 0;
+    }
+
+    /** Droga w metrach przejechana w jednym skoku (KROK_MS) przy obecnej prędkości. */
+    public double getDrogaNaKrok() {
+        return getPredkosc() / 3.6 * KROK_S;
+    }
+
+    /** Odległość do celu w kratkach siatki. */
+    public double getOdlegloscDoCelu(Pozycja cel) {
+        return pozycja.odlegloscDo(cel);
+    }
+
+    /** Odległość do celu w metrach. */
+    public double getOdlegloscDoCeluM(Pozycja cel) {
+        return pozycja.odlegloscDo(cel) * Pozycja.METROW_NA_KRATKE;
+    }
+
+    /**
+     * Jeden "skok" samochodu: ruch w stronę celu przez KROK_MS milisekund.
+     * Tę metodę może wywoływać np. timer w GUI co 100 ms.
+     *
+     * @return true, jeśli samochód jest już w celu
+     */
+    public boolean krok(Pozycja cel) {
+        pozycja.przemiesc(this, cel);
+        return pozycja.odlegloscDo(cel) == 0;
+    }
+
+    /** Jedzie do celu w konsoli, wykonując krok co 100 ms, aż dojedzie. */
+    public void jedzDo(Pozycja cel) {
+        System.out.printf("Cel: %s, odległość: %.2f m%n", cel, getOdlegloscDoCeluM(cel));
+        if (!mozeJechac()) {
+            System.out.println("Samochód nie może jechać (wyłączony, luz albo wciśnięte sprzęgło).");
+            return;
+        }
+        System.out.printf("Prędkość: %.2f km/h%n", getPredkosc());
+
+        int nrKroku = 0;
+        boolean wCelu = false;
+        while (!wCelu) {
+            wCelu = krok(cel);
+            nrKroku++;
+            if (wCelu || nrKroku % 10 == 0) { // wypisuj co sekundę
+                System.out.printf("t = %.1f s, pozycja: %s, do celu: %.2f m%n",
+                        nrKroku * KROK_S, pozycja, getOdlegloscDoCeluM(cel));
+            }
+            try {
+                Thread.sleep(KROK_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+        System.out.println("Dojechano do celu.");
+    }
+
+    public Pozycja getPozycja() {
+        return pozycja;
+    }
+
+    public Silnik getSilnik() {
+        return silnik;
+    }
+
+    public SkrzyniaBiegow getSkrzynia() {
+        return skrzynia;
     }
 }
