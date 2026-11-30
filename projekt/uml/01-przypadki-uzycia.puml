@@ -1,38 +1,198 @@
 @startuml
+' ============================================================================
+'  System do obsługi systemu RPG "Legends of Shallow"
+'  Diagram przypadków użycia
+'  Źródło wymagań: arkusz "karta postaci RELEASE — vol10.xlsx"
+'  (zakładki Stats, Magic, Inventory, meta)
+'
+'  Zasada uprawnień:
+'   - Mistrz Gry (MG) wykonuje wszystkie zmiany bez weryfikacji przez program.
+'   - Gracz wykonuje zmiany oznaczone <<zgoda MG>> dopiero po tym, jak program
+'     zapyta go, czy MG wyraził zgodę (deklaracja Gracza, MG nie klika
+'     zatwierdzenia w programie).
+'   - Pozostałe operacje (rzuty, otrzymane obrażenia, zużycie many,
+'     wydatki, zakładanie ekwipunku) nie wymagają zgody MG.
+' ============================================================================
+
+title System obsługi RPG "Legends of Shallow" — diagram przypadków użycia
+
 left to right direction
-
-' TODO: zastąpcie "Użytkownik" właściwą nazwą aktora (np. Klient, Pracownik,
-' Administrator...) i dodajcie kolejnych aktorów, jeśli ich macie więcej.
-actor "Użytkownik" as User
-
-package "Nazwa waszej aplikacji" {
-
-    ' TODO: to są tylko przykładowe, generyczne przypadki użycia.
-    ' Zastąpcie je / dopiszcie własne, dopasowane do waszego tematu projektu.
-    usecase "Zaloguj się" as UC_Login
-    usecase "Przeglądaj dane" as UC_Browse
-    usecase "Dodaj nowy element" as UC_Add
-    usecase "Edytuj istniejący element" as UC_Edit
-    usecase "Usuń element" as UC_Delete
-
-    User --> UC_Login
-    User --> UC_Browse
-    User --> UC_Add
-    User --> UC_Edit
-    User --> UC_Delete
-
-    ' Przykład relacji <<include>> — UC_Add zawsze wymaga bycia zalogowanym.
-    UC_Add .> UC_Login : <<include>>
-    UC_Edit .> UC_Login : <<include>>
-    UC_Delete .> UC_Login : <<include>>
+skinparam packageStyle rectangle
+skinparam usecase {
+    BackgroundColor<<zgoda MG>> #FFF1CC
+    BorderColor<<zgoda MG>> #B07D00
 }
 
-' Wskazówki:
-' - left to right direction układa aktorów po lewej, przypadki po prawej
-'   (czytelniejsze przy więcej niż 1 aktorze).
-' - <<include>> = przypadek ZAWSZE wywołuje inny jako swoją część.
-' - <<extend>> = przypadek OPCJONALNIE rozszerza inny, tylko w pewnych warunkach.
-' - Grupujcie powiązane przypadki użycia w podpakiety (package "Nazwa grupy" { ... }),
-'   jeśli macie ich więcej niż 5-6 — tak jak w materiale z zajęć (system biblioteczny).
+actor "Gracz" as Gracz
+actor "Mistrz Gry (MG)" as MG
+
+' MG może wszystko to, co Gracz (i więcej)
+Gracz <|- MG
+
+rectangle "Legends of Shallow — karta postaci" {
+
+    usecase "Zaloguj się\n(profil Gracza / profil MG)" as UC_Login
+
+    package "Karta postaci" as KP {
+        usecase "Przeglądaj kartę postaci" as UC_View
+        usecase "Przelicz statystyki pochodne\n(HP, mana, tarcza, bariera, TL,\npercepcja, odporność, rzuty umiejętności,\nudźwig, mnożniki magii)" as UC_Calc
+    }
+
+    package "Tworzenie postaci" as Create {
+        usecase "Utwórz postać" as UC_Create <<zgoda MG>>
+        usecase "Wygeneruj postać\nautomatycznie" as UC_CreateAuto
+        usecase "Utwórz postać\nręcznie" as UC_CreateManual
+        usecase "Wybierz rasę\n(także mieszaną)" as UC_Race
+    }
+
+    package "Rozwój postaci" {
+    package "MODYFIKACJA" as mod {
+                usecase "Zmień poziom postaci" as UC_Lvl <<zgoda MG>>
+                usecase "Zmień atrybuty\n(siła, zręczność, charyzma, mądrość)" as UC_Attr <<zgoda MG>>
+                usecase "Rozdziel punkty umiejętności" as UC_Skills <<zgoda MG>>
+                usecase "Zmień biegłość w broni\n(none … grandmaster)" as UC_Prof <<zgoda MG>>
+                usecase "Rozwiń magię\n(żywioły, runy, glify, komendy, pieczęcie)" as UC_Magic <<zgoda MG>>
+                usecase "Dodaj zaklęcie\ndo księgi zaklęć" as UC_Spell <<zgoda MG>>
+    }
+        usecase "Wyznacz klasę i podklasę\nwg progów poziomu" as UC_Class
+
+    }
+
+    package "Ekwipunek" {
+        usecase "Otrzymaj przedmiot,\nwalutę lub esencję żywiołu" as UC_Gain <<zgoda MG>>
+        usecase "Zużyj / wydaj przedmiot,\nwalutę lub esencję" as UC_Spend
+        usecase "Załóż / zdejmij\npancerz lub broń" as UC_Equip
+        usecase "Sprawdź udźwig" as UC_Capacity
+    }
+
+    package "Rozgrywka (sesja)" {
+        usecase "Wykonaj rzut / test\numiejętności" as UC_Roll
+        usecase "Wykonaj atak bronią" as UC_Attack
+        usecase "Oblicz trafienie i przebicie\npancerza (AB vs AC)" as UC_ABAC
+        usecase "Rzuć zaklęcie\n(zużycie many)" as UC_Cast
+        usecase "Zapisz otrzymane obrażenia\n(fizyczne / magiczne / prawdziwe)" as UC_Dmg
+        usecase "Zużyj spotkanie ze śmiercią\nlub esencję otchłani" as UC_Death
+        usecase "Nałóż efekt tymczasowy\n(buff / debuff)" as UC_Effect <<zgoda MG>>
+        usecase "Odnów zdrowie i manę\n(odpoczynek)" as UC_Rest <<zgoda MG>>
+    }
+
+    package "Panel Mistrza Gry" {
+        usecase "Wybierz kartę\ndowolnego gracza" as UC_AnyCard
+        usecase "Zarządzaj danymi systemu\n(rasy, klasy i progi awansu,\ntabele biegłości, kości obrażeń)" as UC_SysData
+        usecase "Generuj obiekty interaktywne\n(NPC, przeciwnicy, przedmioty)" as UC_Generate
+        usecase "Przeglądaj historię zmian\n(z deklaracjami zgody MG)" as UC_History
+        usecase "Cofnij zmianę gracza" as UC_Undo
+        usecase "Przeglądaj bibliotekę kart postaci" as UC_read
+    }
+    package "Biblioteka Kart postaci" as BKP{
+    package "karta Json"{
+    usecase "Id karty" as IDk
+    usecase "Dane" as D
+    }
+    usecase "zapis kart postaci" as Zkp
+    usecase "odczyt kart postaci" as Okp
+
+    }
+
+    package "Mechanizm zgody MG" {
+        usecase "//Wprowadź zmianę w karcie//" as UC_Change
+        usecase "Potwierdź zgodę MG\n(program pyta Gracza)" as UC_Consent
+        usecase "Zapisz zmianę w historii" as UC_Log
+
+        note right of UC_Consent
+          Warunek rozszerzenia: zmianę wykonuje **Gracz**.
+          Program pyta: "Czy MG wyraził zgodę na tę zmianę?"
+          - Tak: zmiana zostaje zapisana, a deklaracja
+            trafia do historii zmian (MG może ją cofnąć).
+          - Nie: zmiana zostaje odrzucona.
+          Gdy zmianę wykonuje MG, pytanie nie pada.
+        end note
+    }
+}
+
+' --- Gracz (MG dziedziczy wszystkie te powiązania) ---------------------------
+Gracz --> UC_Login
+Gracz --> UC_View
+Gracz --> mod
+Gracz --> UC_Gain
+Gracz --> UC_Spend
+Gracz --> UC_Equip
+Gracz --> UC_Roll
+Gracz --> UC_Attack
+Gracz --> UC_Cast
+Gracz --> UC_Dmg
+Gracz --> UC_Death
+Gracz --> UC_Effect
+Gracz --> UC_Rest
+Gracz --> Create
+'---- Powiązanie kart i biblioteki---------------------------------------------------------'
+KP <--> BKP : "jedna z grupy"
+IDk --> Okp : <<compare>>
+Zkp --> IDk : <<id karty>>
+UC_Calc ---> "karta Json" : "zapis danych"
+UC_View --> IDk : "podanie id karty"
+' --- tylko MG ---------------------------------------------------------------
+MG --> UC_AnyCard
+MG --> UC_SysData
+MG --> UC_Generate
+MG --> UC_History
+MG --> UC_read
+UC_read <--> BKP
+' --- Karta postaci -----------------------------------------------------------
+UC_View ..> UC_Calc : <<include>>
+
+' --- Tworzenie postaci -------------------------------------------------------
+UC_CreateAuto --|> UC_Create
+UC_CreateManual --|> UC_Create
+UC_CreateManual ..> UC_Race : <<include>>
+
+' --- Rozwój postaci ----------------------------------------------------------
+UC_Lvl <...> UC_Class : <<include>>
+
+' --- Ekwipunek ---------------------------------------------------------------
+UC_Gain ..> UC_Capacity : <<include>>
+UC_Equip ..> UC_Calc : <<include>>
+
+' --- Rozgrywka ---------------------------------------------------------------
+UC_Attack ..> UC_Roll : <<include>>
+UC_Attack ..> UC_ABAC : <<include>>
+UC_Cast ..> UC_Roll : <<include>>
+UC_Dmg ..> UC_Calc : <<include>>
+
+' --- Panel MG ----------------------------------------------------------------
+UC_Undo .> UC_History : <<extend>>
+UC_Log ..> Zkp : <<write>>
+UC_View <.. Okp : <<read with correct>>
+
+
+' --- Mechanizm zgody MG ------------------------------------------------------
+' Każda zmiana oznaczona <<zgoda MG>> jest szczególnym przypadkiem
+' "Wprowadź zmianę w karcie".
+mod --|> UC_Change
+UC_Gain --|> UC_Change
+UC_Effect --|> UC_Change
+UC_Rest --|> UC_Change
+
+UC_Consent .> UC_Change : <<extend>>
+UC_Change ..> UC_Calc : <<include>>
+UC_Change ..> UC_Log : <<include>>
+
+' --- Notatki -----------------------------------------------------------------
+note bottom of MG
+  MG dziedziczy wszystkie przypadki użycia Gracza.
+  Jego zmiany program zapisuje od razu,
+  bez pytania o zgodę i bez kwestionowania.
+  Przez "Wybierz kartę dowolnego gracza"
+  MG edytuje karty wszystkich graczy.
+end note
+
+
+legend right
+  <<zgoda MG>> = zmiany trwałe i zyski postaci:
+  Gracz musi potwierdzić zgodę MG.
+  Pozostałe przypadki (rzuty, ataki, otrzymane obrażenia,
+  zużycie many, wydatki, zakładanie ekwipunku)
+  Gracz wykonuje bez pytania o zgodę MG.
+endlegend
 
 @enduml
