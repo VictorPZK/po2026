@@ -11,17 +11,33 @@ public class Samochod {
     // * obwód koła [m] * 60 [min/h] / 1000 [m/km]  ->  V w km/h
     public static final double A = OBWOD_KOLA_M * 60.0 / 1000.0;
 
+    public static final String DOMYSLNA_NAZWA = "Samochód";
+
+    private String nazwa;
     private Silnik silnik;
     private SkrzyniaBiegow skrzynia;
     private Sprzeglo sprzeglo;
     private Pozycja pozycja;
     private boolean stanWlaczenia;
+
     public Samochod(Silnik silnik, SkrzyniaBiegow skrzynia, Sprzeglo sprzeglo, Pozycja pozycja) {
+        this(DOMYSLNA_NAZWA, silnik, skrzynia, sprzeglo, pozycja);
+    }
+
+    public Samochod(String nazwa, Silnik silnik, SkrzyniaBiegow skrzynia, Sprzeglo sprzeglo, Pozycja pozycja) {
+        if (nazwa == null || nazwa.isBlank()) {
+            throw new IllegalArgumentException("Nazwa samochodu nie może być pusta.");
+        }
+        if (silnik == null || skrzynia == null || sprzeglo == null || pozycja == null) {
+            throw new IllegalArgumentException("Samochód musi mieć silnik, skrzynię biegów, sprzęgło i pozycję.");
+        }
+        this.nazwa = nazwa.trim();
         this.silnik = silnik;
         this.skrzynia = skrzynia;
         this.sprzeglo = sprzeglo;
         this.pozycja = pozycja;
         this.stanWlaczenia = false;
+        this.skrzynia.setSprzeglo(sprzeglo); // skrzynia sprawdza sprzęgło przy zmianie biegu
     }
     public void wlacz() {
         if (!stanWlaczenia) {
@@ -35,7 +51,15 @@ public class Samochod {
     public void wylacz() {
         if (stanWlaczenia) {
             this.silnik.zatrzymaj();
-            this.skrzynia.setAktualnyBieg(0); // Ustawienie biegu na neutralny
+            // Ustawienie biegu na neutralny - skrzynia wymaga wciśniętego sprzęgła.
+            boolean trzymaneSprzeglo = sprzeglo.isWcisniete();
+            if (!trzymaneSprzeglo) {
+                sprzeglo.wcisnij();
+            }
+            this.skrzynia.setAktualnyBieg(0);
+            if (!trzymaneSprzeglo) {
+                sprzeglo.zwolnij();
+            }
             this.stanWlaczenia = false;
             System.out.println("Samochód wyłączony.");
         } else {
@@ -53,15 +77,65 @@ public class Samochod {
             return;
         }
 
-        // Przy jednym wciśnięciu sprzęgła zmienia biegi aż do żądanego.
-        sprzeglo.wcisnij();
+        // Pełny manewr kierowcy: wciśnij sprzęgło, przy jednym wciśnięciu zmień
+        // biegi aż do żądanego, zwolnij sprzęgło. Jeśli kierowca już trzymał
+        // sprzęgło wciśnięte, zostaje ono wciśnięte.
+        boolean trzymaneSprzeglo = sprzeglo.isWcisniete();
+        if (!trzymaneSprzeglo) {
+            sprzeglo.wcisnij();
+        }
         while (skrzynia.getAktualnyBieg() < bieg) {
-            skrzynia.zwiekszBieg();
+            if (!skrzynia.zwiekszBieg()) {
+                break;
+            }
         }
         while (skrzynia.getAktualnyBieg() > bieg) {
-            skrzynia.zmniejszBieg();
+            if (!skrzynia.zmniejszBieg()) {
+                break;
+            }
         }
+        if (!trzymaneSprzeglo) {
+            sprzeglo.zwolnij();
+        }
+    }
+
+    /**
+     * Ręczna zmiana biegu o jeden w górę - kierowca musi sam wcisnąć sprzęgło
+     * (wcisnijSprzeglo()), inaczej bieg się nie zmieni.
+     *
+     * @return true, jeśli bieg został zmieniony
+     */
+    public boolean zwiekszBieg() {
+        if (!stanWlaczenia) {
+            System.out.println("Nie można zmienić biegu - silnik wyłączony.");
+            return false;
+        }
+        return skrzynia.zwiekszBieg();
+    }
+
+    /**
+     * Ręczna zmiana biegu o jeden w dół - wymaga wciśniętego sprzęgła.
+     *
+     * @return true, jeśli bieg został zmieniony
+     */
+    public boolean zmniejszBieg() {
+        if (!stanWlaczenia) {
+            System.out.println("Nie można zmienić biegu - silnik wyłączony.");
+            return false;
+        }
+        return skrzynia.zmniejszBieg();
+    }
+
+    public void wcisnijSprzeglo() {
+        sprzeglo.wcisnij();
+    }
+
+    public void zwolnijSprzeglo() {
         sprzeglo.zwolnij();
+    }
+
+    public boolean isWlaczony() {
+        return stanWlaczenia;
     }
 
     /** Prędkość w km/h: V = obroty * przelozenie * A. */
@@ -141,5 +215,28 @@ public class Samochod {
 
     public SkrzyniaBiegow getSkrzynia() {
         return skrzynia;
+    }
+
+    public Sprzeglo getSprzeglo() {
+        return sprzeglo;
+    }
+
+    public String getNazwa() {
+        return nazwa;
+    }
+
+    /** Masa samochodu [kg] - suma mas komponentów. */
+    public int getMasa() {
+        return silnik.getWaga() + skrzynia.getWaga() + sprzeglo.getWaga();
+    }
+
+    /** Cena samochodu [zł] - suma cen komponentów. */
+    public int getCena() {
+        return silnik.getCena() + skrzynia.getCena() + sprzeglo.getCena();
+    }
+
+    @Override
+    public String toString() {
+        return nazwa + " (" + getMasa() + " kg, " + getCena() + " zł)";
     }
 }

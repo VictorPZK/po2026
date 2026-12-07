@@ -1,9 +1,9 @@
 package agh.po.Symulatorek;
 
-public class Sprzeglo {
+public class Sprzeglo extends Komponent {
     private boolean stanSprzegla;
     public Sprzeglo(String nazwa, int waga , int cena) {
-        super();
+        super(nazwa, waga, cena);
         this.stanSprzegla = false; // Domyślnie sprzęgło jest zwolnione
     }
     public void wcisnij() {
@@ -18,4 +18,8 @@ public class Sprzeglo {
         return stanSprzegla;
     }
 
+    @Override
+    public String toString() {
+        return super.toString() + (stanSprzegla ? " (wciśnięte)" : " (zwolnione)");
+    }
 }
