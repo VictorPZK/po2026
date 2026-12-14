@@ -12,8 +12,10 @@ public class Samochod {
     public static final double A = OBWOD_KOLA_M * 60.0 / 1000.0;
 
     public static final String DOMYSLNA_NAZWA = "Samochód";
+    public static final int MAX_DLUGOSC_NR_REJ = 12;
 
     private String nazwa;
+    private String nrRejestracyjny = "";
     private Silnik silnik;
     private SkrzyniaBiegow skrzynia;
     private Sprzeglo sprzeglo;
@@ -25,13 +27,16 @@ public class Samochod {
     }
 
     public Samochod(String nazwa, Silnik silnik, SkrzyniaBiegow skrzynia, Sprzeglo sprzeglo, Pozycja pozycja) {
-        if (nazwa == null || nazwa.isBlank()) {
-            throw new IllegalArgumentException("Nazwa samochodu nie może być pusta.");
-        }
+        this(nazwa, "", silnik, skrzynia, sprzeglo, pozycja);
+    }
+
+    public Samochod(String nazwa, String nrRejestracyjny, Silnik silnik, SkrzyniaBiegow skrzynia,
+                    Sprzeglo sprzeglo, Pozycja pozycja) {
         if (silnik == null || skrzynia == null || sprzeglo == null || pozycja == null) {
             throw new IllegalArgumentException("Samochód musi mieć silnik, skrzynię biegów, sprzęgło i pozycję.");
         }
-        this.nazwa = nazwa.trim();
+        setNazwa(nazwa);
+        setNrRejestracyjny(nrRejestracyjny);
         this.silnik = silnik;
         this.skrzynia = skrzynia;
         this.sprzeglo = sprzeglo;
@@ -223,6 +228,31 @@ public class Samochod {
 
     public String getNazwa() {
         return nazwa;
+    }
+
+    /** Model samochodu - można go zmienić w trakcie symulacji. */
+    public final void setNazwa(String nazwa) {
+        if (nazwa == null || nazwa.isBlank()) {
+            throw new IllegalArgumentException("Nazwa samochodu nie może być pusta.");
+        }
+        this.nazwa = nazwa.trim();
+    }
+
+    public String getNrRejestracyjny() {
+        return nrRejestracyjny;
+    }
+
+    /** Numer rejestracyjny (może być pusty), np. "KR 12345". Zapisywany wielkimi literami. */
+    public final void setNrRejestracyjny(String nrRejestracyjny) {
+        String nr = nrRejestracyjny == null ? "" : nrRejestracyjny.trim().toUpperCase();
+        if (nr.length() > MAX_DLUGOSC_NR_REJ) {
+            throw new IllegalArgumentException("Numer rejestracyjny może mieć najwyżej "
+                    + MAX_DLUGOSC_NR_REJ + " znaków.");
+        }
+        if (!nr.matches("[A-Z0-9 ]*")) {
+            throw new IllegalArgumentException("Numer rejestracyjny może zawierać tylko litery A-Z, cyfry i spacje.");
+        }
+        this.nrRejestracyjny = nr;
     }
 
     /** Masa samochodu [kg] - suma mas komponentów. */

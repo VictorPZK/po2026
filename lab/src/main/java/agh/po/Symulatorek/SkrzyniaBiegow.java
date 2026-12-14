@@ -22,17 +22,31 @@ public class SkrzyniaBiegow extends Komponent {
 
     public SkrzyniaBiegow(String nazwa, int waga, int cena , int iloscBiegow) {
         super(nazwa, waga, cena);
+        this.aktualnyBieg = 0; // 0 oznacza bieg neutralny (luz)
+        setIloscBiegow(iloscBiegow);
+    }
+
+    /**
+     * Zmienia liczbę biegów (także w trakcie jazdy) i przelicza przełożenia.
+     * Jeśli aktualny bieg przestał istnieć, skrzynia przechodzi na najwyższy
+     * dostępny bieg - to zmiana konstrukcji skrzyni, a nie zmiana biegu
+     * przez kierowcę, więc nie wymaga sprzęgła.
+     */
+    public final void setIloscBiegow(int iloscBiegow) {
         if (iloscBiegow < MIN_ILOSC_BIEGOW || iloscBiegow > MAX_ILOSC_BIEGOW) {
             throw new IllegalArgumentException("Liczba biegów musi być z zakresu " + MIN_ILOSC_BIEGOW
                     + "-" + MAX_ILOSC_BIEGOW + ", podano " + iloscBiegow + ".");
         }
         this.iloscBiegow = iloscBiegow;
-        this.aktualnyBieg = 0; // 0 oznacza bieg neutralny (luz)
         this.przelozeniaBiegow = new double[iloscBiegow];
         for (int i = 0; i < iloscBiegow; i++) {
             double t = iloscBiegow > 1 ? (double) i / (iloscBiegow - 1) : 0;
             przelozeniaBiegow[i] = PRZELOZENIE_PIERWSZEGO
                     * Math.pow(PRZELOZENIE_OSTATNIEGO / PRZELOZENIE_PIERWSZEGO, t);
+        }
+        if (aktualnyBieg > iloscBiegow) {
+            aktualnyBieg = iloscBiegow;
+            System.out.println("Skrzynia ma teraz " + iloscBiegow + " biegów - ustawiono bieg " + aktualnyBieg + ".");
         }
     }
 
