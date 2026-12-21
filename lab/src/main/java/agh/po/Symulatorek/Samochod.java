@@ -1,217 +1,156 @@
 package agh.po.Symulatorek;
 
-public class Samochod {
-    // Samochód porusza się "skokami" co 100 ms.
-    public static final int KROK_MS = 100;
-    public static final double KROK_S = KROK_MS / 1000.0;
-    // Obwód koła w metrach (koło o średnicy ok. 64 cm).
-    public static final double OBWOD_KOLA_M = 2.0;
-    // Stała A we wzorze V = obroty * przelozenie * A.
-    // obroty [obr/min] * przelozenie [obr. koła / obr. silnika] = obroty koła [obr/min]
-    // * obwód koła [m] * 60 [min/h] / 1000 [m/km]  ->  V w km/h
-    public static final double A = OBWOD_KOLA_M * 60.0 / 1000.0;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
-    public static final String DOMYSLNA_NAZWA = "Samochód";
-    public static final int MAX_DLUGOSC_NR_REJ = 12;
+// Każdy samochód jest osobnym wątkiem, więc kilka może jechać jednocześnie.
+public class Samochod extends Thread {
+    // Stała ze wzoru na prędkość: obwód koła (2 m) * 60 min / 1000 m, wynik w km/h.
+    public static final double A = 0.12;
 
     private String nazwa;
-    private String nrRejestracyjny = "";
+    private String nrRejestracyjny;
     private Silnik silnik;
     private SkrzyniaBiegow skrzynia;
     private Sprzeglo sprzeglo;
     private Pozycja pozycja;
-    private boolean stanWlaczenia;
+    // volatile: cel ustawia wątek okna, a czyta wątek samochodu, i musi widzieć nową wartość
+    private volatile Pozycja cel;
 
-    public Samochod(Silnik silnik, SkrzyniaBiegow skrzynia, Sprzeglo sprzeglo, Pozycja pozycja) {
-        this(DOMYSLNA_NAZWA, silnik, skrzynia, sprzeglo, pozycja);
-    }
-
-    public Samochod(String nazwa, Silnik silnik, SkrzyniaBiegow skrzynia, Sprzeglo sprzeglo, Pozycja pozycja) {
-        this(nazwa, "", silnik, skrzynia, sprzeglo, pozycja);
-    }
+    // Zwykła ArrayList zgłosiłaby błąd, gdyby okno wypisało się z listy w trakcie powiadamiania.
+    private final List<SamochodListener> listeners = new CopyOnWriteArrayList<>();
 
     public Samochod(String nazwa, String nrRejestracyjny, Silnik silnik, SkrzyniaBiegow skrzynia,
                     Sprzeglo sprzeglo, Pozycja pozycja) {
-        if (silnik == null || skrzynia == null || sprzeglo == null || pozycja == null) {
-            throw new IllegalArgumentException("Samochód musi mieć silnik, skrzynię biegów, sprzęgło i pozycję.");
-        }
-        setNazwa(nazwa);
-        setNrRejestracyjny(nrRejestracyjny);
+        this.nazwa = nazwa;
+        this.nrRejestracyjny = nrRejestracyjny;
         this.silnik = silnik;
         this.skrzynia = skrzynia;
         this.sprzeglo = sprzeglo;
         this.pozycja = pozycja;
-        this.stanWlaczenia = false;
-        this.skrzynia.setSprzeglo(sprzeglo); // skrzynia sprawdza sprzęgło przy zmianie biegu
-    }
-    public void wlacz() {
-        if (!stanWlaczenia) {
-            this.silnik.uruchom();
-            this.stanWlaczenia = true;
-            System.out.println("Samochód włączony.");
-        } else {
-            System.out.println("Samochód już jest włączony.");
-        }
-    }
-    public void wylacz() {
-        if (stanWlaczenia) {
-            this.silnik.zatrzymaj();
-            // Ustawienie biegu na neutralny - skrzynia wymaga wciśniętego sprzęgła.
-            boolean trzymaneSprzeglo = sprzeglo.isWcisniete();
-            if (!trzymaneSprzeglo) {
-                sprzeglo.wcisnij();
-            }
-            this.skrzynia.setAktualnyBieg(0);
-            if (!trzymaneSprzeglo) {
-                sprzeglo.zwolnij();
-            }
-            this.stanWlaczenia = false;
-            System.out.println("Samochód wyłączony.");
-        } else {
-            System.out.println("Samochód już jest wyłączony.");
-        }
-    }
-    public void zmienBieg(int bieg) {
-        if (!stanWlaczenia) {
-            System.out.println("Nie można zmienić biegu - silnik wyłączony.");
-            return;
-        }
+        skrzynia.setSprzeglo(sprzeglo); // skrzynia musi znać sprzęgło, żeby je sprawdzać
 
-        if (bieg < 0 || bieg > skrzynia.getIloscBiegow()) {
-            System.out.println("Nie ma biegu " + bieg + ".");
-            return;
-        }
+        setDaemon(true); // wątek nie blokuje zamknięcia programu
+        start();
+    }
 
-        // Pełny manewr kierowcy: wciśnij sprzęgło, przy jednym wciśnięciu zmień
-        // biegi aż do żądanego, zwolnij sprzęgło. Jeśli kierowca już trzymał
-        // sprzęgło wciśnięte, zostaje ono wciśnięte.
-        boolean trzymaneSprzeglo = sprzeglo.isWcisniete();
-        if (!trzymaneSprzeglo) {
-            sprzeglo.wcisnij();
-        }
-        while (skrzynia.getAktualnyBieg() < bieg) {
-            if (!skrzynia.zwiekszBieg()) {
-                break;
+    // ---------- jazda ----------
+
+    public void jedzDo(Pozycja cel) {
+        this.cel = cel;
+    }
+
+    // Pętla wątku: co 0,1 s jeden mały krok w stronę celu.
+    @Override
+    public void run() {
+        while (true) {
+            Pozycja docelowa = cel;
+            if (docelowa != null && !pozycja.rowna(docelowa)) {
+                pozycja.przemiesc(0.1, getPredkosc(), docelowa);
+                notifyListeners();
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                return; // interrupt() kończy wątek (gdy samochód zostanie usunięty)
             }
         }
-        while (skrzynia.getAktualnyBieg() > bieg) {
-            if (!skrzynia.zmniejszBieg()) {
-                break;
-            }
-        }
-        if (!trzymaneSprzeglo) {
-            sprzeglo.zwolnij();
-        }
     }
 
-    /**
-     * Ręczna zmiana biegu o jeden w górę - kierowca musi sam wcisnąć sprzęgło
-     * (wcisnijSprzeglo()), inaczej bieg się nie zmieni.
-     *
-     * @return true, jeśli bieg został zmieniony
-     */
-    public boolean zwiekszBieg() {
-        if (!stanWlaczenia) {
-            System.out.println("Nie można zmienić biegu - silnik wyłączony.");
-            return false;
-        }
-        return skrzynia.zwiekszBieg();
-    }
-
-    /**
-     * Ręczna zmiana biegu o jeden w dół - wymaga wciśniętego sprzęgła.
-     *
-     * @return true, jeśli bieg został zmieniony
-     */
-    public boolean zmniejszBieg() {
-        if (!stanWlaczenia) {
-            System.out.println("Nie można zmienić biegu - silnik wyłączony.");
-            return false;
-        }
-        return skrzynia.zmniejszBieg();
-    }
-
-    public void wcisnijSprzeglo() {
-        sprzeglo.wcisnij();
-    }
-
-    public void zwolnijSprzeglo() {
-        sprzeglo.zwolnij();
-    }
-
-    public boolean isWlaczony() {
-        return stanWlaczenia;
-    }
-
-    /** Prędkość w km/h: V = obroty * przelozenie * A. */
+    // Prędkość w km/h: V = obroty * przełożenie * A
     public double getPredkosc() {
-        if (!stanWlaczenia || sprzeglo.isWcisniete()) {
-            return 0;
+        if (sprzeglo.isWcisniete()) {
+            return 0; // wciśnięte sprzęgło odłącza silnik od kół
         }
         return silnik.getObroty() * skrzynia.getPrzelozenie() * A;
     }
 
-    /** Czy przy obecnym stanie (silnik, bieg, sprzęgło) samochód w ogóle się porusza. */
-    public boolean mozeJechac() {
-        return getPredkosc() > 0;
+    // ---------- obserwatorzy ----------
+
+    public void addListener(SamochodListener l) {
+        listeners.add(l);
     }
 
-    /** Droga w metrach przejechana w jednym skoku (KROK_MS) przy obecnej prędkości. */
-    public double getDrogaNaKrok() {
-        return getPredkosc() / 3.6 * KROK_S;
+    public void removeListener(SamochodListener l) {
+        listeners.remove(l);
     }
 
-    /** Odległość do celu w kratkach siatki. */
-    public double getOdlegloscDoCelu(Pozycja cel) {
-        return pozycja.odlegloscDo(cel);
-    }
-
-    /** Odległość do celu w metrach. */
-    public double getOdlegloscDoCeluM(Pozycja cel) {
-        return pozycja.odlegloscDo(cel) * Pozycja.METROW_NA_KRATKE;
-    }
-
-    /**
-     * Jeden "skok" samochodu: ruch w stronę celu przez KROK_MS milisekund.
-     * Tę metodę może wywoływać np. timer w GUI co 100 ms.
-     *
-     * @return true, jeśli samochód jest już w celu
-     */
-    public boolean krok(Pozycja cel) {
-        pozycja.przemiesc(this, cel);
-        return pozycja.odlegloscDo(cel) == 0;
-    }
-
-    /** Jedzie do celu w konsoli, wykonując krok co 100 ms, aż dojedzie. */
-    public void jedzDo(Pozycja cel) {
-        System.out.printf("Cel: %s, odległość: %.2f m%n", cel, getOdlegloscDoCeluM(cel));
-        if (!mozeJechac()) {
-            System.out.println("Samochód nie może jechać (wyłączony, luz albo wciśnięte sprzęgło).");
-            return;
+    private void notifyListeners() {
+        for (SamochodListener l : listeners) {
+            l.update();
         }
-        System.out.printf("Prędkość: %.2f km/h%n", getPredkosc());
-
-        int nrKroku = 0;
-        boolean wCelu = false;
-        while (!wCelu) {
-            wCelu = krok(cel);
-            nrKroku++;
-            if (wCelu || nrKroku % 10 == 0) { // wypisuj co sekundę
-                System.out.printf("t = %.1f s, pozycja: %s, do celu: %.2f m%n",
-                        nrKroku * KROK_S, pozycja, getOdlegloscDoCeluM(cel));
-            }
-            try {
-                Thread.sleep(KROK_MS);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
-        }
-        System.out.println("Dojechano do celu.");
     }
 
-    public Pozycja getPozycja() {
-        return pozycja;
+    // ---------- sterowanie: po każdej zmianie powiadamiamy obserwatorów ----------
+
+    public void wlacz() {
+        silnik.uruchom();
+        notifyListeners();
+    }
+
+    public void wylacz() {
+        silnik.zatrzymaj();
+        notifyListeners();
+    }
+
+    public void zwiekszBieg() throws SkrzyniaException {
+        skrzynia.zwiekszBieg();
+        notifyListeners();
+    }
+
+    public void zmniejszBieg() throws SkrzyniaException {
+        skrzynia.zmniejszBieg();
+        notifyListeners();
+    }
+
+    public void dodajGazu() {
+        silnik.zwiekszObroty();
+        notifyListeners();
+    }
+
+    public void ujmijGazu() {
+        silnik.zmniejszObroty();
+        notifyListeners();
+    }
+
+    public void wcisnijSprzeglo() {
+        sprzeglo.wcisnij();
+        notifyListeners();
+    }
+
+    public void zwolnijSprzeglo() {
+        sprzeglo.zwolnij();
+        notifyListeners();
+    }
+
+    public void zmienDane(String nazwa, String nrRejestracyjny, int iloscBiegow, int maxObroty) {
+        skrzynia.setIloscBiegow(iloscBiegow);
+        silnik.setMaxObroty(maxObroty);
+        this.nazwa = nazwa;
+        this.nrRejestracyjny = nrRejestracyjny;
+        notifyListeners();
+    }
+
+    // ---------- gettery ----------
+
+    public boolean isWlaczony() {
+        return silnik.getObroty() > 0;
+    }
+
+    public int getWaga() {
+        return silnik.getWaga() + skrzynia.getWaga() + sprzeglo.getWaga();
+    }
+
+    public int getCena() {
+        return silnik.getCena() + skrzynia.getCena() + sprzeglo.getCena();
+    }
+
+    public String getNazwa() {
+        return nazwa;
+    }
+
+    public String getNrRejestracyjny() {
+        return nrRejestracyjny;
     }
 
     public Silnik getSilnik() {
@@ -226,47 +165,16 @@ public class Samochod {
         return sprzeglo;
     }
 
-    public String getNazwa() {
-        return nazwa;
+    public Pozycja getPozycja() {
+        return pozycja;
     }
 
-    /** Model samochodu - można go zmienić w trakcie symulacji. */
-    public final void setNazwa(String nazwa) {
-        if (nazwa == null || nazwa.isBlank()) {
-            throw new IllegalArgumentException("Nazwa samochodu nie może być pusta.");
-        }
-        this.nazwa = nazwa.trim();
-    }
-
-    public String getNrRejestracyjny() {
-        return nrRejestracyjny;
-    }
-
-    /** Numer rejestracyjny (może być pusty), np. "KR 12345". Zapisywany wielkimi literami. */
-    public final void setNrRejestracyjny(String nrRejestracyjny) {
-        String nr = nrRejestracyjny == null ? "" : nrRejestracyjny.trim().toUpperCase();
-        if (nr.length() > MAX_DLUGOSC_NR_REJ) {
-            throw new IllegalArgumentException("Numer rejestracyjny może mieć najwyżej "
-                    + MAX_DLUGOSC_NR_REJ + " znaków.");
-        }
-        if (!nr.matches("[A-Z0-9 ]*")) {
-            throw new IllegalArgumentException("Numer rejestracyjny może zawierać tylko litery A-Z, cyfry i spacje.");
-        }
-        this.nrRejestracyjny = nr;
-    }
-
-    /** Masa samochodu [kg] - suma mas komponentów. */
-    public int getMasa() {
-        return silnik.getWaga() + skrzynia.getWaga() + sprzeglo.getWaga();
-    }
-
-    /** Cena samochodu [zł] - suma cen komponentów. */
-    public int getCena() {
-        return silnik.getCena() + skrzynia.getCena() + sprzeglo.getCena();
+    public Pozycja getCel() {
+        return cel;
     }
 
     @Override
     public String toString() {
-        return nazwa + " (" + getMasa() + " kg, " + getCena() + " zł)";
+        return nazwa + " (" + nrRejestracyjny + ")";
     }
 }

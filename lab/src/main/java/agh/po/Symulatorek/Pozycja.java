@@ -1,10 +1,7 @@
 package agh.po.Symulatorek;
 
 public class Pozycja {
-    // Ile metrów ma jedna kratka siatki [x, y].
-    public static final double METROW_NA_KRATKE = 1.0;
-
-    private double x;
+    private double x; // w metrach
     private double y;
 
     public Pozycja() {
@@ -16,38 +13,30 @@ public class Pozycja {
         this.y = y;
     }
 
-    /**
-     * Przesuwa pozycję o jeden skok (Samochod.KROK_MS) w stronę celu.
-     * Prędkość pobiera z samochodu, który liczy ją z obrotów silnika
-     * i przełożenia: V = obroty * przelozenie * A [km/h].
-     *
-     * @param samochod samochód, który się porusza (źródło prędkości)
-     * @param cel      punkt docelowy na siatce
-     *
-     * Jeśli droga do przejechania jest większa niż odległość do celu,
-     * pozycja zatrzymuje się dokładnie w celu.
-     */
-    public void przemiesc(Samochod samochod, Pozycja cel) {
-        double dx = cel.x - this.x;
-        double dy = cel.y - this.y;
-        double odleglosc = Math.sqrt(dx * dx + dy * dy);
-        double predkoscKmh = samochod.getPredkosc();
-        double drogaMetry = predkoscKmh / 3.6 * Samochod.KROK_S;
-        double droga = drogaMetry / METROW_NA_KRATKE; // w kratkach siatki
-
-        if (odleglosc == 0 || droga >= odleglosc) {
-            this.x = cel.x;
-            this.y = cel.y;
-        } else {
-            this.x += dx / odleglosc * droga;
-            this.y += dy / odleglosc * droga;
-        }
+    public double odlegloscDo(Pozycja inna) {
+        double dx = inna.x - x;
+        double dy = inna.y - y;
+        return Math.sqrt(dx * dx + dy * dy);
     }
 
-    public double odlegloscDo(Pozycja inna) {
-        double dx = inna.x - this.x;
-        double dy = inna.y - this.y;
-        return Math.sqrt(dx * dx + dy * dy);
+    // Liczby double porównujemy z tolerancją, bo obliczenia dają małe błędy zaokrągleń.
+    public boolean rowna(Pozycja inna) {
+        return odlegloscDo(inna) < 0.001;
+    }
+
+    // Przesuwa pozycję w stronę celu. dt - czas w sekundach, predkosc - w km/h.
+    public void przemiesc(double dt, double predkosc, Pozycja cel) {
+        double droga = predkosc / 3.6 * dt; // km/h / 3.6 = m/s
+        double odleglosc = odlegloscDo(cel);
+        if (droga >= odleglosc) {
+            // cel jest bliżej niż jeden krok, więc zatrzymujemy się dokładnie w nim
+            x = cel.x;
+            y = cel.y;
+        } else {
+            // droga / odleglosc mówi, jaką część trasy do celu pokonujemy
+            x += (cel.x - x) * droga / odleglosc;
+            y += (cel.y - y) * droga / odleglosc;
+        }
     }
 
     public double getX() {
@@ -60,6 +49,6 @@ public class Pozycja {
 
     @Override
     public String toString() {
-        return String.format("(%.2f, %.2f)", x, y);
+        return String.format("(%.1f, %.1f)", x, y);
     }
 }
