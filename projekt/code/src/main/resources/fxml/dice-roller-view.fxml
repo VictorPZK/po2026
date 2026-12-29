@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane prefHeight="560.0" prefWidth="880.0"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="codegui.MainController"
+            style="-fx-background-color: #b8a484; -fx-font-family: 'Georgia', 'Times New Roman', serif;">
+
+    <!-- LEFT COLUMN -->
+    <left>
+        <VBox prefWidth="250.0" spacing="12.0"
+              style="-fx-background-color: #a69272; -fx-border-color: #231c16; -fx-border-width: 0 2 0 0;">
+            <padding>
+                <Insets top="16.0" right="14.0" bottom="16.0" left="14.0"/>
+            </padding>
+
+            <!-- TOP: dice selection -->
+            <VBox spacing="10.0" VBox.vgrow="ALWAYS"
+                  style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                <padding>
+                    <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
+                </padding>
+
+                <Label text="DICE SELECTION" maxWidth="Infinity" alignment="CENTER"
+                       style="-fx-text-fill: #231c16; -fx-font-size: 14px; -fx-font-weight: bold;"/>
+
+                <Separator style="-fx-opacity: 0.45;"/>
+
+                <!-- Quick add dice buttons -->
+                <GridPane hgap="6.0" vgap="6.0">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="33.3"/>
+                        <ColumnConstraints percentWidth="33.3"/>
+                        <ColumnConstraints percentWidth="33.4"/>
+                    </columnConstraints>
+                    <Button text="d4" onAction="#handleQuickAdd" userData="4" maxWidth="Infinity"
+                            GridPane.rowIndex="0" GridPane.columnIndex="0"
+                            style="-fx-background-color: #b8a484; -fx-text-fill: #231c16; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0; -fx-cursor: hand;"/>
+                    <Button text="d6" onAction="#handleQuickAdd" userData="6" maxWidth="Infinity"
+                            GridPane.rowIndex="0" GridPane.columnIndex="1"
+                            style="-fx-background-color: #b8a484; -fx-text-fill: #231c16; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0; -fx-cursor: hand;"/>
+                    <Button text="d8" onAction="#handleQuickAdd" userData="8" maxWidth="Infinity"
+                            GridPane.rowIndex="0" GridPane.columnIndex="2"
+                            style="-fx-background-color: #b8a484; -fx-text-fill: #231c16; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0; -fx-cursor: hand;"/>
+                    <Button text="d10" onAction="#handleQuickAdd" userData="10" maxWidth="Infinity"
+                            GridPane.rowIndex="1" GridPane.columnIndex="0"
+                            style="-fx-background-color: #b8a484; -fx-text-fill: #231c16; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0; -fx-cursor: hand;"/>
+                    <Button text="d12" onAction="#handleQuickAdd" userData="12" maxWidth="Infinity"
+                            GridPane.rowIndex="1" GridPane.columnIndex="1"
+                            style="-fx-background-color: #b8a484; -fx-text-fill: #231c16; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0; -fx-cursor: hand;"/>
+                    <Button text="d20" onAction="#handleQuickAdd" userData="20" maxWidth="Infinity"
+                            GridPane.rowIndex="1" GridPane.columnIndex="2"
+                            style="-fx-background-color: #9c8767; -fx-text-fill: #1b140f; -fx-font-weight: bold; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0; -fx-cursor: hand;"/>
+                </GridPane>
+
+                <!-- Custom die -->
+                <HBox spacing="6.0" alignment="CENTER_LEFT">
+                    <Label text="d" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 14px;"/>
+                    <TextField fx:id="customSidesField" promptText="e.g. 100" HBox.hgrow="ALWAYS"
+                               style="-fx-background-color: #d7c7a9; -fx-text-fill: #231c16; -fx-prompt-text-fill: #6e5e4b; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                    <Button text="+" onAction="#handleAddDie" prefWidth="34.0"
+                            style="-fx-background-color: #9c8767; -fx-text-fill: #231c16; -fx-font-weight: bold; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0; -fx-cursor: hand;"/>
+                </HBox>
+
+                <!-- Selected dice pool -->
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="Your pool:" HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                           style="-fx-text-fill: #2c231b; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                    <Button text="Clear" onAction="#handleClearPool"
+                            style="-fx-background-color: transparent; -fx-text-fill: #6b241c; -fx-font-size: 11px; -fx-underline: true; -fx-cursor: hand; -fx-padding: 0;"/>
+                </HBox>
+
+                <ListView fx:id="dicePoolListView" VBox.vgrow="ALWAYS"
+                          style="-fx-control-inner-background: #d7c7a9; -fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0; -fx-padding: 0;"/>
+
+                <Label fx:id="errorLabel" text="" wrapText="true" managed="false" visible="false"
+                       style="-fx-text-fill: #7a1c16; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+            </VBox>
+
+            <!-- BOTTOM: roll button (solid color, no gradient) -->
+            <Button text="ROLL DICE" onAction="#handleRollPool" maxWidth="Infinity" prefHeight="52.0"
+                    defaultButton="true"
+                    style="-fx-background-color: #231c16; -fx-text-fill: #d7c7a9; -fx-font-size: 16px; -fx-font-weight: bold; -fx-border-color: #231c16; -fx-border-width: 1.5; -fx-background-radius: 0; -fx-border-radius: 0; -fx-cursor: hand;"/>
+        </VBox>
+    </left>
+
+    <!-- RIGHT SIDE -->
+    <center>
+        <VBox spacing="16.0" style="-fx-background-color: radial-gradient(center 50% 40%, radius 70%, #cbb896, #9c8767);">
+            <padding>
+                <Insets top="20.0" right="20.0" bottom="16.0" left="20.0"/>
+            </padding>
+
+            <!-- CENTER: TOTAL (no border) -->
+            <StackPane VBox.vgrow="ALWAYS">
+                <VBox alignment="CENTER" spacing="6.0" style="-fx-background-color: transparent;">
+                    <Label text="TOTAL"
+                           style="-fx-text-fill: #2c231b; -fx-font-size: 16px; -fx-font-weight: bold; -fx-letter-spacing: 2px;"/>
+                    <Label fx:id="sumLabel" text="0"
+                           style="-fx-text-fill: #231c16; -fx-font-size: 110px; -fx-font-weight: bold;"/>
+                </VBox>
+            </StackPane>
+
+            <!-- BOTTOM: roll results summary (full width) -->
+            <VBox spacing="4.0" prefHeight="115.0" minHeight="115.0"
+                  style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                <padding>
+                    <Insets top="8.0" right="12.0" bottom="8.0" left="12.0"/>
+                </padding>
+                <Label text="ROLL RESULTS"
+                       style="-fx-text-fill: #231c16; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                <TextArea fx:id="resultsArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS"
+                          promptText="Roll results will appear here (e.g. d20: 14, d6: 5)..."
+                          style="-fx-control-inner-background: #cbb896; -fx-background-color: transparent; -fx-background-insets: 0; -fx-border-width: 0; -fx-text-fill: #231c16; -fx-prompt-text-fill: #6e5e4b; -fx-font-family: 'Consolas', monospace; -fx-font-size: 14px;"/>
+            </VBox>
+        </VBox>
+    </center>
+
+</BorderPane>

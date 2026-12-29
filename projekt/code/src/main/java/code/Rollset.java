@@ -32,8 +32,20 @@ public class Rollset {
         return new ArrayList<>(liststiff);
     }
 
+    public static List<Integer> rollList(List<Integer> dice) {
+        list.clear();
+        for (int die : dice) {
+            list.add(Dice.rollNumber(die));
+        }
+        list.sort(null);
+        return new ArrayList<>(list);
+    }
+
     public static void main(String[] args) {
         System.out.print("your dices:");
         System.out.println(new Rollset().getlistmod());
     }
+
+
 }
+
