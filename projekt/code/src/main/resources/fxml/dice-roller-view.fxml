@@ -6,7 +6,7 @@
 
 <BorderPane prefHeight="560.0" prefWidth="880.0"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="codegui.MainController"
+            fx:controller="codegui.DiceRollerController"
             style="-fx-background-color: #b8a484; -fx-font-family: 'Georgia', 'Times New Roman', serif;">
 
     <!-- LEFT COLUMN -->

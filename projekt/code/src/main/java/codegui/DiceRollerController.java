@@ -12,7 +12,7 @@ import javafx.scene.control.TextField;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MainController {
+public class DiceRollerController {
 
     @FXML private TextField customSidesField;
     @FXML private ListView<String> dicePoolListView;

@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane prefHeight="760.0" prefWidth="1280.0"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="codegui.CharacterSheetController"
+            style="-fx-background-color: #b8a484; -fx-font-family: 'Georgia', 'Times New Roman', serif;">
+
+    <!-- GÓRNY PASEK -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12.0"
+              style="-fx-background-color: #a69272; -fx-border-color: #231c16; -fx-border-width: 0 0 2 0;">
+            <padding>
+                <Insets top="10.0" right="16.0" bottom="10.0" left="16.0"/>
+            </padding>
+            <Label text="CHARACTER SHEET"
+                   style="-fx-text-fill: #231c16; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="ROLL DICE" onAction="#handleOpenDicePopup"
+                    style="-fx-background-color: #231c16; -fx-text-fill: #d7c7a9; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0; -fx-padding: 6 14 6 14; -fx-cursor: hand;"/>
+        </HBox>
+    </top>
+
+    <!-- GŁÓWNA ZAWARTOŚĆ (przewijana) -->
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="AS_NEEDED" vbarPolicy="AS_NEEDED"
+                    style="-fx-background: #b8a484; -fx-background-color: #b8a484; -fx-border-width: 0;">
+            <HBox spacing="12.0" style="-fx-background-color: #b8a484;">
+                <padding>
+                    <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
+                </padding>
+
+                <!-- ==================== KOLUMNA 1 (LEWA) ==================== -->
+                <VBox spacing="10.0" prefWidth="340.0" HBox.hgrow="SOMETIMES">
+
+                    <!-- NAME, RACE, LVL, STATS -->
+                    <VBox spacing="6.0"
+                          style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                        <padding><Insets top="10.0" right="10.0" bottom="10.0" left="10.0"/></padding>
+
+                        <GridPane hgap="6.0" vgap="5.0">
+                            <columnConstraints>
+                                <ColumnConstraints prefWidth="95.0"/>
+                                <ColumnConstraints hgrow="ALWAYS" prefWidth="70.0"/>
+                                <ColumnConstraints prefWidth="72.0"/>
+                                <ColumnConstraints prefWidth="65.0"/>
+                            </columnConstraints>
+
+                            <!-- NAME -->
+                            <Label text="NAME" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                                   style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                            <TextField fx:id="nameField" GridPane.rowIndex="0" GridPane.columnIndex="1" GridPane.columnSpan="3"
+                                       style="-fx-background-color: #d7c7a9; -fx-text-fill: #231c16; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <!-- Race + header -->
+                            <Label text="Race" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                                   style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                            <TextField fx:id="raceField" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                       style="-fx-background-color: #d7c7a9; -fx-text-fill: #231c16; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <Label text="modificator" GridPane.rowIndex="1" GridPane.columnIndex="2" maxWidth="Infinity" alignment="CENTER"
+                                   style="-fx-text-fill: #2c231b; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                            <Label text="to reroll" GridPane.rowIndex="1" GridPane.columnIndex="3" maxWidth="Infinity" alignment="CENTER"
+                                   style="-fx-text-fill: #2c231b; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+
+                            <!-- lvl -->
+                            <Label text="lvl" GridPane.rowIndex="2" GridPane.columnIndex="0"
+                                   style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                            <TextField fx:id="lvlField" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                                       style="-fx-background-color: #d7c7a9; -fx-text-fill: #231c16; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <!-- strength -->
+                            <Label text="strength" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-text-fill: #231c16;"/>
+                            <TextField fx:id="strField" GridPane.rowIndex="3" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="strModField" editable="false" GridPane.rowIndex="3" GridPane.columnIndex="2" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="strRerollField" editable="false" GridPane.rowIndex="3" GridPane.columnIndex="3" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <!-- agility -->
+                            <Label text="agility" GridPane.rowIndex="4" GridPane.columnIndex="0" style="-fx-text-fill: #231c16;"/>
+                            <TextField fx:id="agiField" GridPane.rowIndex="4" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="agiModField" editable="false" GridPane.rowIndex="4" GridPane.columnIndex="2" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="agiRerollField" editable="false" GridPane.rowIndex="4" GridPane.columnIndex="3" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <!-- charisma -->
+                            <Label text="charisma" GridPane.rowIndex="5" GridPane.columnIndex="0" style="-fx-text-fill: #231c16;"/>
+                            <TextField fx:id="chaField" GridPane.rowIndex="5" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="chaModField" editable="false" GridPane.rowIndex="5" GridPane.columnIndex="2" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="chaRerollField" editable="false" GridPane.rowIndex="5" GridPane.columnIndex="3" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <!-- wisdom -->
+                            <Label text="wisdom" GridPane.rowIndex="6" GridPane.columnIndex="0" style="-fx-text-fill: #231c16;"/>
+                            <TextField fx:id="wisField" GridPane.rowIndex="6" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="wisModField" editable="false" GridPane.rowIndex="6" GridPane.columnIndex="2" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="wisRerollField" editable="false" GridPane.rowIndex="6" GridPane.columnIndex="3" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <!-- tl / points -->
+                            <Label text="tl -&gt;" GridPane.rowIndex="7" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                            <TextField fx:id="tlField" GridPane.rowIndex="7" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <Label text="points -&gt;" GridPane.rowIndex="7" GridPane.columnIndex="2" alignment="CENTER_RIGHT" maxWidth="Infinity" style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                            <TextField fx:id="pointsField" GridPane.rowIndex="7" GridPane.columnIndex="3" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                        </GridPane>
+                    </VBox>
+
+                    <!-- DEATH MEETINGS & ABYSSAL ESSENCE -->
+                    <VBox spacing="6.0" style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                        <padding><Insets top="10.0" right="10.0" bottom="10.0" left="10.0"/></padding>
+                        <GridPane hgap="6.0" vgap="5.0">
+                            <columnConstraints>
+                                <ColumnConstraints prefWidth="55.0"/>
+                                <ColumnConstraints hgrow="ALWAYS" prefWidth="90.0"/>
+                                <ColumnConstraints hgrow="ALWAYS" prefWidth="140.0"/>
+                            </columnConstraints>
+                            <Label text="dice" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                            <Label text="death meetings" GridPane.rowIndex="0" GridPane.columnIndex="1" maxWidth="Infinity" alignment="CENTER" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+                            <Label text="Abyssal essence" GridPane.rowIndex="0" GridPane.columnIndex="2" maxWidth="Infinity" alignment="CENTER" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+
+                            <Label text="ammount used" GridPane.rowIndex="1" GridPane.columnIndex="0" GridPane.columnSpan="2" style="-fx-text-fill: #2c231b; -fx-font-size: 10px;"/>
+                            <Label text="what rolled" GridPane.rowIndex="1" GridPane.columnIndex="2" style="-fx-text-fill: #2c231b; -fx-font-size: 10px;"/>
+
+                            <TextField fx:id="deathMeetingsField" GridPane.rowIndex="2" GridPane.columnIndex="0" GridPane.columnSpan="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="abyssalEssenceField" GridPane.rowIndex="2" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                        </GridPane>
+                    </VBox>
+
+                    <!-- ALIGNMENT / PASSIVES / DAMAGE / MOVEMENT / ARMOUR BREAK -->
+                    <VBox spacing="6.0" style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                        <padding><Insets top="10.0" right="10.0" bottom="10.0" left="10.0"/></padding>
+                        <GridPane hgap="6.0" vgap="5.0">
+                            <columnConstraints>
+                                <ColumnConstraints hgrow="ALWAYS" prefWidth="120.0"/>
+                                <ColumnConstraints hgrow="ALWAYS" prefWidth="95.0"/>
+                                <ColumnConstraints hgrow="ALWAYS" prefWidth="85.0"/>
+                            </columnConstraints>
+
+                            <!-- Race alignment -->
+                            <Label text="Race allignment" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                            <Label text="Creature leaning" GridPane.rowIndex="0" GridPane.columnIndex="1" style="-fx-text-fill: #231c16; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                            <Label text="Matching" GridPane.rowIndex="0" GridPane.columnIndex="2" style="-fx-text-fill: #231c16; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                            <TextField fx:id="raceAllignmentField" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="creatureLeaningField" GridPane.rowIndex="1" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="matchingField" editable="false" GridPane.rowIndex="1" GridPane.columnIndex="2" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <!-- Passive Perception -->
+                            <Label text="PASSIVE PERCEPTION" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 10px; -fx-font-weight: bold;"/>
+                            <Label text="bonus" GridPane.rowIndex="2" GridPane.columnIndex="1" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #2c231b; -fx-font-size: 10px;"/>
+                            <Label text="total" GridPane.rowIndex="2" GridPane.columnIndex="2" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #2c231b; -fx-font-size: 10px;"/>
+                            <TextField fx:id="passivePerceptionBaseField" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="passivePerceptionBonusField" GridPane.rowIndex="3" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="passivePerceptionTotalField" editable="false" GridPane.rowIndex="3" GridPane.columnIndex="2" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <!-- Passive Resistance -->
+                            <Label text="PASSIVE RESISTANCE" GridPane.rowIndex="4" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 10px; -fx-font-weight: bold;"/>
+                            <Label text="ammount used" GridPane.rowIndex="4" GridPane.columnIndex="1" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #2c231b; -fx-font-size: 10px;"/>
+                            <Label text="left" GridPane.rowIndex="4" GridPane.columnIndex="2" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #2c231b; -fx-font-size: 10px;"/>
+                            <TextField fx:id="passiveResistanceBaseField" GridPane.rowIndex="5" GridPane.columnIndex="0" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="passiveResistanceUsedField" GridPane.rowIndex="5" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="passiveResistanceLeftField" editable="false" GridPane.rowIndex="5" GridPane.columnIndex="2" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <!-- Melee dmg -->
+                            <Label text="Melee dmg" GridPane.rowIndex="6" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                            <Label text="bonus" GridPane.rowIndex="6" GridPane.columnIndex="1" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #2c231b; -fx-font-size: 10px;"/>
+                            <Label text="total" GridPane.rowIndex="6" GridPane.columnIndex="2" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #2c231b; -fx-font-size: 10px;"/>
+                            <TextField fx:id="meleeDmgBaseField" GridPane.rowIndex="7" GridPane.columnIndex="0" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="meleeDmgBonusField" GridPane.rowIndex="7" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="meleeDmgTotalField" editable="false" GridPane.rowIndex="7" GridPane.columnIndex="2" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <!-- Movement range -->
+                            <Label text="Movement range" GridPane.rowIndex="8" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                            <Label text="bonus" GridPane.rowIndex="8" GridPane.columnIndex="1" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #2c231b; -fx-font-size: 10px;"/>
+                            <Label text="total" GridPane.rowIndex="8" GridPane.columnIndex="2" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #2c231b; -fx-font-size: 10px;"/>
+                            <TextField fx:id="movementBaseField" GridPane.rowIndex="9" GridPane.columnIndex="0" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="movementBonusField" GridPane.rowIndex="9" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="movementTotalField" editable="false" GridPane.rowIndex="9" GridPane.columnIndex="2" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                        </GridPane>
+                    </VBox>
+
+                    <!-- ARMOUR BREAK -->
+                    <VBox spacing="5.0" style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                        <padding><Insets top="8.0" right="10.0" bottom="10.0" left="10.0"/></padding>
+                        <Label text="ARMOUR BREAK" maxWidth="Infinity" alignment="CENTER" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 12px;"/>
+                        <GridPane hgap="5.0" vgap="4.0">
+                            <columnConstraints>
+                                <ColumnConstraints prefWidth="75.0"/>
+                                <ColumnConstraints prefWidth="65.0"/>
+                                <ColumnConstraints prefWidth="65.0"/>
+                                <ColumnConstraints hgrow="ALWAYS" prefWidth="70.0"/>
+                            </columnConstraints>
+                            <Label text="from stats" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+                            <Label text="weapon" GridPane.rowIndex="0" GridPane.columnIndex="1" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+                            <Label text="other" GridPane.rowIndex="0" GridPane.columnIndex="2" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+                            <Label text="type" GridPane.rowIndex="0" GridPane.columnIndex="3" alignment="CENTER" maxWidth="Infinity" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #231c16;"/>
+
+                            <TextField fx:id="abMeleeStatsField" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="abMeleeWeaponField" GridPane.rowIndex="1" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="abMeleeOtherField" GridPane.rowIndex="1" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <Label text="melee" GridPane.rowIndex="1" GridPane.columnIndex="3" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #231c16;"/>
+
+                            <TextField fx:id="abRangedStatsField" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="abRangedWeaponField" GridPane.rowIndex="2" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="abRangedOtherField" GridPane.rowIndex="2" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <Label text="ranged" GridPane.rowIndex="2" GridPane.columnIndex="3" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #231c16;"/>
+
+                            <TextField fx:id="abMagicalStatsField" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="abMagicalWeaponField" GridPane.rowIndex="3" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="abMagicalOtherField" GridPane.rowIndex="3" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <Label text="magical" GridPane.rowIndex="3" GridPane.columnIndex="3" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #231c16;"/>
+                        </GridPane>
+                    </VBox>
+
+                    <!-- PERSONAL INFO -->
+                    <VBox spacing="6.0" VBox.vgrow="ALWAYS" style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                        <padding><Insets top="8.0" right="10.0" bottom="10.0" left="10.0"/></padding>
+                        <Label text="PERSONAL INFO (looks, lore etc.)" maxWidth="Infinity" alignment="CENTER" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 12px;"/>
+                        <HBox spacing="6.0" alignment="CENTER_LEFT">
+                            <Label text="Age:" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                            <TextField fx:id="ageField" prefWidth="60.0" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <Label text="height:" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                            <TextField fx:id="heightField" prefWidth="60.0" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <Label text="weight:" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                            <TextField fx:id="weightField" HBox.hgrow="ALWAYS" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                        </HBox>
+                        <TextArea fx:id="personalInfoArea" prefHeight="120.0" wrapText="true" VBox.vgrow="ALWAYS"
+                                  style="-fx-control-inner-background: #d7c7a9; -fx-background-color: #d7c7a9; -fx-text-fill: #231c16; -fx-border-color: #231c16; -fx-border-width: 1; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                    </VBox>
+                </VBox>
+
+                <!-- ==================== KOLUMNA 2 (ŚRODKOWA) ==================== -->
+                <VBox spacing="10.0" prefWidth="420.0" HBox.hgrow="SOMETIMES">
+
+                    <!-- STATUS, CLASS & MIXED RACES -->
+                    <HBox spacing="8.0">
+                        <!-- Lewa połówka: class / dmg / resources -->
+                        <VBox spacing="5.0" HBox.hgrow="ALWAYS" style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                            <padding><Insets top="8.0" right="8.0" bottom="8.0" left="8.0"/></padding>
+                            <GridPane hgap="5.0" vgap="4.0">
+                                <columnConstraints>
+                                    <ColumnConstraints prefWidth="115.0"/>
+                                    <ColumnConstraints hgrow="ALWAYS" prefWidth="70.0"/>
+                                </columnConstraints>
+                                <Label text="class chosen" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                                <TextField fx:id="classChosenField" GridPane.rowIndex="0" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="dmg phs recieved" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                                <TextField fx:id="dmgPhsReceivedField" GridPane.rowIndex="1" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="dmg mag recieved" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                                <TextField fx:id="dmgMagReceivedField" GridPane.rowIndex="2" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="true dmg recieved" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                                <TextField fx:id="trueDmgReceivedField" GridPane.rowIndex="3" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="mana spent" GridPane.rowIndex="4" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                                <TextField fx:id="manaSpentField" GridPane.rowIndex="4" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="current health" GridPane.rowIndex="5" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                                <TextField fx:id="currentHealthField" GridPane.rowIndex="5" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="current mana" GridPane.rowIndex="6" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                                <TextField fx:id="currentManaField" GridPane.rowIndex="6" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="current shield" GridPane.rowIndex="7" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                                <TextField fx:id="currentShieldField" GridPane.rowIndex="7" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="current barrier" GridPane.rowIndex="8" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                                <TextField fx:id="currentBarrierField" GridPane.rowIndex="8" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="current class" GridPane.rowIndex="9" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                                <TextField fx:id="currentClassField" GridPane.rowIndex="9" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="current subclass" GridPane.rowIndex="10" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                                <TextField fx:id="currentSubclassField" GridPane.rowIndex="10" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            </GridPane>
+                        </VBox>
+
+                        <!-- Prawa połówka: Mixed races / Pc? / Racial allignment -->
+                        <VBox spacing="5.0" HBox.hgrow="ALWAYS" style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                            <padding><Insets top="8.0" right="8.0" bottom="8.0" left="8.0"/></padding>
+                            <GridPane hgap="5.0" vgap="4.0">
+                                <columnConstraints>
+                                    <ColumnConstraints prefWidth="95.0"/>
+                                    <ColumnConstraints hgrow="ALWAYS" prefWidth="70.0"/>
+                                </columnConstraints>
+                                <Label text="Mixed races?" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                                <CheckBox fx:id="mixedRacesCheck" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                <Label text="MOD" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: #2c231b; -fx-font-size: 10px; -fx-font-weight: bold;"/>
+                                <Label text="Value" GridPane.rowIndex="1" GridPane.columnIndex="1" style="-fx-text-fill: #2c231b; -fx-font-size: 10px; -fx-font-weight: bold;"/>
+
+                                <Label text="Racename" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                                <TextField fx:id="mixedRacenameField" GridPane.rowIndex="2" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="Mixed str" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                                <TextField fx:id="mixedStrField" GridPane.rowIndex="3" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="Mixed agi" GridPane.rowIndex="4" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                                <TextField fx:id="mixedAgiField" GridPane.rowIndex="4" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="Mixed char" GridPane.rowIndex="5" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                                <TextField fx:id="mixedCharField" GridPane.rowIndex="5" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="Mixed wis" GridPane.rowIndex="6" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                                <TextField fx:id="mixedWisField" GridPane.rowIndex="6" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                                <Label text="Pc?" GridPane.rowIndex="7" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-weight: bold;"/>
+                                <CheckBox fx:id="isPcCheck" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+                                <Label text="Racial allignment" GridPane.rowIndex="8" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                                <TextField fx:id="racialAllignmentField" GridPane.rowIndex="8" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            </GridPane>
+                        </VBox>
+                    </HBox>
+
+                    <!-- ARMOUR CLASS -->
+                    <VBox spacing="5.0" style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                        <padding><Insets top="8.0" right="10.0" bottom="10.0" left="10.0"/></padding>
+                        <Label text="ARMOUR CLASS" maxWidth="Infinity" alignment="CENTER" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 12px;"/>
+                        <GridPane hgap="6.0" vgap="4.0">
+                            <columnConstraints>
+                                <ColumnConstraints prefWidth="80.0"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <Label text="base" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: #2c231b; -fx-font-size: 10px;"/>
+                            <Label text="Melee" GridPane.rowIndex="0" GridPane.columnIndex="1" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+                            <Label text="Ranged" GridPane.rowIndex="0" GridPane.columnIndex="2" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+                            <Label text="Magical" GridPane.rowIndex="0" GridPane.columnIndex="3" alignment="CENTER" maxWidth="Infinity" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+
+                            <Label text="base" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                            <TextField fx:id="acBaseMeleeField" GridPane.rowIndex="1" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="acBaseRangedField" GridPane.rowIndex="1" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="acBaseMagicalField" GridPane.rowIndex="1" GridPane.columnIndex="3" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <Label text="bonuses" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                            <TextField fx:id="acBonusMeleeField" GridPane.rowIndex="2" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="acBonusRangedField" GridPane.rowIndex="2" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="acBonusMagicalField" GridPane.rowIndex="2" GridPane.columnIndex="3" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <Label text="other" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-text-fill: #231c16; -fx-font-size: 11px;"/>
+                            <TextField fx:id="acOtherMeleeField" GridPane.rowIndex="3" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="acOtherRangedField" GridPane.rowIndex="3" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="acOtherMagicalField" GridPane.rowIndex="3" GridPane.columnIndex="3" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                        </GridPane>
+                    </VBox>
+
+                    <!-- TEMP BUFFS & DEBUFFS -->
+                    <HBox spacing="8.0">
+                        <VBox spacing="4.0" HBox.hgrow="ALWAYS" style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                            <padding><Insets top="8.0" right="8.0" bottom="8.0" left="8.0"/></padding>
+                            <Label text="TEMP BUFFS" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+                            <TextArea fx:id="tempBuffsArea" prefHeight="65.0" wrapText="true"
+                                      style="-fx-control-inner-background: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                        </VBox>
+                        <VBox spacing="4.0" HBox.hgrow="ALWAYS" style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                            <padding><Insets top="8.0" right="8.0" bottom="8.0" left="8.0"/></padding>
+                            <Label text="TEMP DEBUFFS" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+                            <TextArea fx:id="tempDebuffsArea" prefHeight="65.0" wrapText="true"
+                                      style="-fx-control-inner-background: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                        </VBox>
+                    </HBox>
+
+                    <!-- COMBAT -->
+                    <VBox spacing="8.0" VBox.vgrow="ALWAYS" style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                        <padding><Insets top="8.0" right="10.0" bottom="10.0" left="10.0"/></padding>
+                        <Label text="COMBAT" maxWidth="Infinity" alignment="CENTER" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 13px;"/>
+
+                        <!-- YOU ATTACK -->
+                        <Label text="you attack" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+                        <GridPane hgap="4.0" vgap="4.0">
+                            <columnConstraints>
+                                <ColumnConstraints prefWidth="78.0"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                                <ColumnConstraints prefWidth="58.0"/>
+                            </columnConstraints>
+                            <Label text="used weapon" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+                            <Label text="your total AB" GridPane.rowIndex="0" GridPane.columnIndex="1" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+                            <Label text="Enemy AC" GridPane.rowIndex="0" GridPane.columnIndex="2" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+                            <Label text="dmg (%)" GridPane.rowIndex="0" GridPane.columnIndex="3" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+                            <Label text="pierces?" GridPane.rowIndex="0" GridPane.columnIndex="4" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+
+                            <Label text="melee" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: #231c16;"/>
+                            <TextField fx:id="atkMeleeABField" GridPane.rowIndex="1" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="atkMeleeEnemyACField" GridPane.rowIndex="1" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="atkMeleeDmgPctField" editable="false" GridPane.rowIndex="1" GridPane.columnIndex="3" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="atkMeleePiercesField" editable="false" GridPane.rowIndex="1" GridPane.columnIndex="4" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <Label text="ranged" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: #231c16;"/>
+                            <TextField fx:id="atkRangedABField" GridPane.rowIndex="2" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="atkRangedEnemyACField" GridPane.rowIndex="2" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="atkRangedDmgPctField" editable="false" GridPane.rowIndex="2" GridPane.columnIndex="3" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="atkRangedPiercesField" editable="false" GridPane.rowIndex="2" GridPane.columnIndex="4" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <Label text="magical" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-text-fill: #231c16;"/>
+                            <TextField fx:id="atkMagicalABField" GridPane.rowIndex="3" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="atkMagicalEnemyACField" GridPane.rowIndex="3" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="atkMagicalDmgPctField" editable="false" GridPane.rowIndex="3" GridPane.columnIndex="3" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="atkMagicalPiercesField" editable="false" GridPane.rowIndex="3" GridPane.columnIndex="4" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                        </GridPane>
+
+                        <Separator style="-fx-opacity: 0.4;"/>
+
+                        <!-- YOU'RE ATTACKED -->
+                        <Label text="you're attacked" style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+                        <GridPane hgap="4.0" vgap="4.0">
+                            <columnConstraints>
+                                <ColumnConstraints prefWidth="78.0"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                                <ColumnConstraints prefWidth="58.0"/>
+                            </columnConstraints>
+                            <Label text="their attack" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+                            <Label text="enemy AB" GridPane.rowIndex="0" GridPane.columnIndex="1" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+                            <Label text="your total AC" GridPane.rowIndex="0" GridPane.columnIndex="2" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+                            <Label text="dmg (%)" GridPane.rowIndex="0" GridPane.columnIndex="3" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+                            <Label text="pierces?" GridPane.rowIndex="0" GridPane.columnIndex="4" style="-fx-font-size: 10px; -fx-text-fill: #2c231b;"/>
+
+                            <Label text="melee" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: #231c16;"/>
+                            <TextField fx:id="defMeleeEnemyABField" GridPane.rowIndex="1" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="defMeleeYourACField" GridPane.rowIndex="1" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="defMeleeDmgPctField" editable="false" GridPane.rowIndex="1" GridPane.columnIndex="3" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="defMeleePiercesField" editable="false" GridPane.rowIndex="1" GridPane.columnIndex="4" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <Label text="ranged" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: #231c16;"/>
+                            <TextField fx:id="defRangedEnemyABField" GridPane.rowIndex="2" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="defRangedYourACField" GridPane.rowIndex="2" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="defRangedDmgPctField" editable="false" GridPane.rowIndex="2" GridPane.columnIndex="3" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="defRangedPiercesField" editable="false" GridPane.rowIndex="2" GridPane.columnIndex="4" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+
+                            <Label text="magical" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-text-fill: #231c16;"/>
+                            <TextField fx:id="defMagicalEnemyABField" GridPane.rowIndex="3" GridPane.columnIndex="1" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="defMagicalYourACField" GridPane.rowIndex="3" GridPane.columnIndex="2" style="-fx-background-color: #d7c7a9; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="defMagicalDmgPctField" editable="false" GridPane.rowIndex="3" GridPane.columnIndex="3" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                            <TextField fx:id="defMagicalPiercesField" editable="false" GridPane.rowIndex="3" GridPane.columnIndex="4" style="-fx-background-color: #b8a484; -fx-border-color: #231c16; -fx-background-radius: 0; -fx-border-radius: 0;"/>
+                        </GridPane>
+                    </VBox>
+                </VBox>
+
+                <!-- ==================== KOLUMNA 3 (PRAWA - SKILLS) ==================== -->
+                <VBox spacing="6.0" prefWidth="430.0" HBox.hgrow="SOMETIMES"
+                      style="-fx-background-color: #cbb896; -fx-border-color: #231c16; -fx-border-width: 1.5;">
+                    <padding><Insets top="8.0" right="10.0" bottom="10.0" left="10.0"/></padding>
+
+                    <Label text="SKILLS" maxWidth="Infinity" alignment="CENTER"
+                           style="-fx-text-fill: #231c16; -fx-font-weight: bold; -fx-font-size: 13px;"/>
+
+                    <GridPane fx:id="skillsGrid" hgap="4.0" vgap="3.0">
+                        <columnConstraints>
+                            <ColumnConstraints prefWidth="155.0"/>
+                            <ColumnConstraints prefWidth="52.0"/>
+                            <ColumnConstraints prefWidth="65.0"/>
+                            <ColumnConstraints prefWidth="52.0"/>
+                            <ColumnConstraints prefWidth="65.0"/>
+                        </columnConstraints>
+
+                        <!-- Nagłówek -->
+                        <Label text="skill" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #231c16;"/>
+                        <Label text="points" GridPane.rowIndex="0" GridPane.columnIndex="1" alignment="CENTER" maxWidth="Infinity" style="-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #231c16;"/>
+                        <Label text="reroll" GridPane.rowIndex="0" GridPane.columnIndex="2" alignment="CENTER" maxWidth="Infinity" style="-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #231c16;"/>
+                        <Label text="mod" GridPane.rowIndex="0" GridPane.columnIndex="3" alignment="CENTER" maxWidth="Infinity" style="-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #231c16;"/>
+                        <Label text="throw" GridPane.rowIndex="0" GridPane.columnIndex="4" alignment="CENTER" maxWidth="Infinity" style="-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #231c16;"/>
+
+                        <!-- Wiersze umiejętności generowane w kontrolerze (albo możesz je dodać w kodzie) -->
+                    </GridPane>
+                </VBox>
+
+            </HBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>
